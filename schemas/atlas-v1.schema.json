@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://meshmayhem.org/schemas/notoryx-atlas/v1.json",
+  "title": "NOTORYX ATLAS interchange v1",
+  "description": "Portable JSON envelope normalized by the initial ATLAS MeshCore and Meshtastic adapters.",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "observed_at": { "$ref": "#/$defs/timestamp" },
+    "timestamp": { "$ref": "#/$defs/timestamp" },
+    "generated_at": { "$ref": "#/$defs/timestamp" },
+    "nodes": { "$ref": "#/$defs/nodes" },
+    "contacts": { "$ref": "#/$defs/nodes" },
+    "links": { "$ref": "#/$defs/links" },
+    "edges": { "$ref": "#/$defs/links" },
+    "observations": { "$ref": "#/$defs/observations" },
+    "telemetry": { "$ref": "#/$defs/observations" }
+  },
+  "$defs": {
+    "timestamp": { "type": "string", "minLength": 1 },
+    "nodes": {
+      "oneOf": [
+        { "type": "array", "items": { "$ref": "#/$defs/node" } },
+        { "type": "object", "additionalProperties": { "$ref": "#/$defs/node" } }
+      ]
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "id": { "type": ["string", "integer"] },
+        "node_id": { "type": ["string", "integer"] },
+        "nodeId": { "type": ["string", "integer"] },
+        "num": { "type": ["string", "integer"] },
+        "nodeNum": { "type": ["string", "integer"] },
+        "public_key": { "type": "string" },
+        "publicKey": { "type": "string" },
+        "latitude": { "type": "number", "minimum": -90, "maximum": 90 },
+        "longitude": { "type": "number", "minimum": -180, "maximum": 180 },
+        "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+        "lon": { "type": "number", "minimum": -180, "maximum": 180 },
+        "observed_at": { "$ref": "#/$defs/timestamp" },
+        "timestamp": { "$ref": "#/$defs/timestamp" },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [],
+        "additionalProperties": true,
+        "properties": {
+          "source": { "type": ["string", "integer"] },
+          "from": { "type": ["string", "integer"] },
+          "target": { "type": ["string", "integer"] },
+          "to": { "type": ["string", "integer"] },
+          "quality": { "type": "number", "minimum": 0, "maximum": 1 },
+          "observed_at": { "$ref": "#/$defs/timestamp" }
+        },
+        "anyOf": [
+          { "required": ["source", "target"] },
+          { "required": ["from", "to"] }
+        ]
+      }
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["received", "source"],
+        "additionalProperties": true,
+        "properties": {
+          "node_id": { "type": ["string", "integer"] },
+          "nodeId": { "type": ["string", "integer"] },
+          "id": { "type": ["string", "integer"] },
+          "received": { "type": "boolean" },
+          "success": { "type": "boolean" },
+          "heard": { "type": "boolean" },
+          "source": { "type": "string", "minLength": 1 },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "kind": { "enum": ["measured", "inferred", "predicted"] },
+          "observed_at": { "$ref": "#/$defs/timestamp" }
+        }
+      }
+    }
+  }
+}
