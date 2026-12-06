@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "observed_at": "2026-12-05T18:00:00Z",
+  "metadata": {
+    "dataset": "synthetic-regional-mesh",
+    "privacy": "synthetic-identifiers-and-coordinates",
+    "note": "Illustrative topology only; not a real deployment."
+  },
+  "nodes": [
+    {"id":"mesh-a1","role":"gateway","latitude":41.20,"longitude":-73.10,"confidence":0.98},
+    {"id":"mesh-a2","role":"repeater","latitude":41.22,"longitude":-73.08,"confidence":0.95},
+    {"id":"mesh-a3","role":"repeater","latitude":41.24,"longitude":-73.06,"confidence":0.90},
+    {"id":"mesh-a4","role":"client","latitude":41.19,"longitude":-73.05,"confidence":0.85}
+  ],
+  "links": [
+    {"source":"mesh-a1","target":"mesh-a2","quality":0.86},
+    {"source":"mesh-a2","target":"mesh-a3","quality":0.72},
+    {"source":"mesh-a2","target":"mesh-a4","quality":0.64}
+  ],
+  "observations": [
+    {"node_id":"mesh-a1","received":true,"source":"synthetic-survey","kind":"measured","confidence":1.0},
+    {"node_id":"mesh-a2","received":true,"source":"synthetic-survey","kind":"measured","confidence":0.95},
+    {"node_id":"mesh-a3","received":false,"source":"synthetic-survey","kind":"measured","confidence":0.9},
+    {"node_id":"mesh-a4","received":true,"source":"synthetic-survey","kind":"measured","confidence":0.85}
+  ]
+}
