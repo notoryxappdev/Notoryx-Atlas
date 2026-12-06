@@ -7,6 +7,34 @@
 
 Turn field observations and network telemetry into a useful picture of where a mesh works, where it is weak, and where additional infrastructure could improve coverage and resilience.
 
+## Current Python foundation
+
+The package provides immutable records for nodes, links, and observations; validates core field constraints; and analyzes connected components, isolated nodes, and structural articulation points.
+
+### Import adapters
+
+ATLAS exposes two JSON import entry points:
+
+- `import_meshtastic(payload)`
+- `import_meshcore(payload)`
+
+Both accept a JSON string, UTF-8 bytes, or a Python mapping and return an `ImportedDataset` containing normalized tuples of nodes, links, and observations. The initial interchange envelope uses top-level `nodes`, `links`, and `observations` arrays (or ID-keyed objects for nodes), plus an optional root `observed_at` / `timestamp` / `generated_at`. The adapters recognize common field aliases such as `nodeId`, `nodeNum`, `publicKey`, `lat`, `lon`, `from`, `to`, and nested Meshtastic-style `position` objects.
+
+These are normalization adapters for the documented ATLAS interchange envelope, not claims of complete compatibility with every native MeshCore or Meshtastic export version. No radio connection, network polling, or vendor API calls are performed. Preserve original source exports and verify field mappings before production ingestion.
+
+Example:
+
+```python
+from notoryx_atlas.adapters import import_meshtastic
+
+dataset = import_meshtastic({
+    "observed_at": "2026-12-05T12:00:00Z",
+    "nodes": [{"id": "node-1", "lat": 41.2, "lon": -73.1}],
+    "links": [],
+    "observations": [],
+})
+```
+
 ## Design goals
 
 - Map nodes, repeaters, gateways, and observed links with source and timestamp provenance.
@@ -16,22 +44,9 @@ Turn field observations and network telemetry into a useful picture of where a m
 - Provide privacy controls for location precision, retention, and sharing.
 - Export data in documented, interoperable formats.
 
-## Current Python foundation
-
-The initial Python package provides immutable domain records for nodes, links, and observations. Model constructors reject invalid confidence/quality values, incomplete coordinate pairs, out-of-range coordinates, negative location accuracy, and missing identifiers.
-
-Topology utilities currently provide:
-
-- connected_components(nodes, links): partitions the observed undirected graph.
-- critical_nodes(nodes, links): identifies articulation points whose removal would split a connected component.
-- isolated_nodes(nodes, links): finds declared nodes with no observed link.
-- coverage_ratio(observations): calculates the reception ratio using measured observations only.
-
-The critical-node result is a structural indicator based on supplied links. It is not an RF propagation prediction and does not establish that a node is physically reachable. Inputs should be time-filtered before analysis when current-state reporting is required.
-
 ## Planned architecture
 
-1. **Ingestion:** import supported MeshCore, Meshtastic, Reticulum, and field-survey data through documented adapters.
+1. **Ingestion:** validate and normalize supported MeshCore, Meshtastic, Reticulum, and field-survey data.
 2. **Normalization:** retain original source fields while mapping common concepts into a versioned schema.
 3. **Geospatial store:** nodes, observations, links, timestamps, uncertainty, and provenance.
 4. **Analysis:** coverage summaries, connectivity views, gap detection, and resilience indicators.
@@ -42,7 +57,8 @@ The critical-node result is a structural indicator based on supplied links. It i
 - [x] Define initial node, observation, and link data models.
 - [x] Add initial connectivity and isolated-node analysis.
 - [x] Add structural single-point-of-failure detection.
-- [ ] Establish source adapters and a sample anonymized dataset.
+- [x] Add initial MeshCore and Meshtastic JSON interchange adapters.
+- [ ] Validate mappings against representative native application exports.
 - [ ] Build a map prototype with timestamp and confidence indicators.
 - [ ] Add coverage-gap analysis and RF-aware prediction.
 - [ ] Add time-series comparison and export formats.
@@ -58,4 +74,4 @@ ATLAS can consume topology and health information from NOTORYX GATEWAY and opera
 
 ## Current limitations
 
-No live coverage map, source ingestion adapters, geospatial persistence layer, or RF prediction engine exists yet. The current graph analysis is intentionally limited to the links supplied by callers.
+No live coverage map, direct radio integration, geospatial persistence layer, or RF prediction engine exists yet. Topology analysis is limited to supplied links, and import adapters currently support the documented ATLAS interchange envelope rather than every upstream export format.
