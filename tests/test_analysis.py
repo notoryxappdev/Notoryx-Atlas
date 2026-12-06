@@ -5,13 +5,30 @@ from notoryx_atlas.models import Observation
 
 
 def obs(node, received, kind="measured"):
-    return Observation(node, received, "2026-01-01T00:00:00Z", "test", 1.0, kind)
+    return Observation(
+        node_id=node,
+        received=received,
+        observed_at="2026-01-01T00:00:00Z",
+        source="test",
+        confidence=1.0,
+        kind=kind,
+    )
 
 
 def test_coverage_is_summarized_per_node_using_measured_data_only():
-    items = [obs("a", True), obs("a", False), obs("b", True), obs("b", True, "predicted")]
+    items = [
+        obs("a", True),
+        obs("a", False),
+        obs("b", True),
+        obs("b", True, "predicted"),
+        obs("c", True, "inferred"),
+    ]
     assert coverage_by_node(items) == {"a": 0.5}
     assert coverage_gaps(items, 0.75) == {"a"}
+
+
+def test_predicted_only_nodes_are_omitted_from_measured_coverage():
+    assert coverage_by_node([obs("forecast-only", True, "predicted")]) == {}
 
 
 def test_coverage_gap_threshold_is_inclusive():
