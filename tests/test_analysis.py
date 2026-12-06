@@ -23,12 +23,16 @@ def test_coverage_is_summarized_per_node_using_measured_data_only():
         obs("b", True, "predicted"),
         obs("c", True, "inferred"),
     ]
-    assert coverage_by_node(items) == {"a": 0.5}
+    assert coverage_by_node(items) == {"a": 0.5, "b": 1.0}
     assert coverage_gaps(items, 0.75) == {"a"}
 
 
 def test_predicted_only_nodes_are_omitted_from_measured_coverage():
     assert coverage_by_node([obs("forecast-only", True, "predicted")]) == {}
+
+
+def test_inferred_only_nodes_are_omitted_from_measured_coverage():
+    assert coverage_by_node([obs("inferred-only", True, "inferred")]) == {}
 
 
 def test_coverage_gap_threshold_is_inclusive():
