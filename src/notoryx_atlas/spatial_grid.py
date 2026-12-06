@@ -39,8 +39,8 @@ def aggregate_measured_coverage(nodes, observations, cell_size: float = 0.01) ->
         node = by_id.get(observation.node_id)
         if node is None or node.latitude is None:
             continue
-        lat_idx = int((node.latitude + 90) // cell_size)
-        lon_idx = int((node.longitude + 180) // cell_size)
+        lat_idx = int(node.latitude // cell_size)
+        lon_idx = int(node.longitude // cell_size)
         bucket = buckets[(lat_idx, lon_idx)]
         bucket["nodes"].add(node.node_id)
         bucket["total"] += 1
