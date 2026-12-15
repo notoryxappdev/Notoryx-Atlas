@@ -35,7 +35,7 @@ dataset = import_meshtastic({
 })
 ```
 
-Datasets can be saved as snapshots in a local SQLite file; see [SQLite storage](docs/sqlite-storage.md).
+Datasets can be saved as snapshots in a local SQLite file; see [SQLite storage](docs/sqlite-storage.md). A token-protected [HTTP API](docs/http-api.md) serves them on your own computer.
 
 ## Design goals
 
