@@ -35,6 +35,8 @@ dataset = import_meshtastic({
 })
 ```
 
+Datasets can be saved as snapshots in a local SQLite file; see [SQLite storage](docs/sqlite-storage.md).
+
 ## Design goals
 
 - Map nodes, repeaters, gateways, and observed links with source and timestamp provenance.
@@ -74,4 +76,4 @@ ATLAS can consume topology and health information from NOTORYX GATEWAY and opera
 
 ## Current limitations
 
-No live coverage map, direct radio integration, geospatial persistence layer, or RF prediction engine exists yet. Topology analysis is limited to supplied links, and import adapters currently support the documented ATLAS interchange envelope rather than every upstream export format.
+No live coverage map, direct radio integration, or RF prediction engine exists yet. Topology analysis is limited to supplied links, and import adapters currently support the documented ATLAS interchange envelope rather than every upstream export format.
