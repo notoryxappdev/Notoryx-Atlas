@@ -55,3 +55,9 @@ def test_import_rejects_invalid_coordinates():
             "observed_at": "t",
             "nodes": [{"id": "n1", "lat": 95, "lon": 10}],
         })
+
+
+@pytest.mark.parametrize("value", ["1e999", "NaN", "-Infinity", "1" + "0" * 400])
+def test_import_rejects_numbers_that_are_not_finite(value):
+    with pytest.raises(ValueError, match="finite"):
+        import_meshcore('{"observed_at": "t", "nodes": [{"id": "a", "accuracy": %s}]}' % value)
