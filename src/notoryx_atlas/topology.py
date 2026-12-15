@@ -39,32 +39,34 @@ def critical_nodes(nodes: list[Node], links: list[Link]) -> set[str]:
     graph = _adjacency(nodes, links)
     discovery: dict[str, int] = {}
     low: dict[str, int] = {}
-    parent: dict[str, str | None] = {}
     critical: set[str] = set()
-    clock = 0
 
-    def visit(node_id: str) -> None:
-        nonlocal clock
-        discovery[node_id] = low[node_id] = clock
-        clock += 1
-        children = 0
-
-        for neighbor in graph[node_id]:
-            if neighbor not in discovery:
-                parent[neighbor] = node_id
-                children += 1
-                visit(neighbor)
-                low[node_id] = min(low[node_id], low[neighbor])
-                if parent.get(node_id) is None and children > 1:
-                    critical.add(node_id)
-                if parent.get(node_id) is not None and low[neighbor] >= discovery[node_id]:
-                    critical.add(node_id)
-            elif neighbor != parent.get(node_id):
-                low[node_id] = min(low[node_id], discovery[neighbor])
-
-    for node_id in graph:
-        if node_id not in discovery:
-            parent[node_id] = None
-            visit(node_id)
+    # An explicit stack: recursion would fail on meshes with long paths.
+    for root in graph:
+        if root in discovery:
+            continue
+        discovery[root] = low[root] = len(discovery)
+        root_children = 0
+        stack = [(root, None, iter(graph[root]))]
+        while stack:
+            current, parent, neighbors = stack[-1]
+            for neighbor in neighbors:
+                if neighbor not in discovery:
+                    discovery[neighbor] = low[neighbor] = len(discovery)
+                    stack.append((neighbor, current, iter(graph[neighbor])))
+                    break
+                if neighbor != parent:
+                    low[current] = min(low[current], discovery[neighbor])
+            else:
+                stack.pop()
+                if parent is None:
+                    continue
+                low[parent] = min(low[parent], low[current])
+                if parent == root:
+                    root_children += 1
+                elif low[current] >= discovery[parent]:
+                    critical.add(parent)
+        if root_children > 1:
+            critical.add(root)
 
     return critical

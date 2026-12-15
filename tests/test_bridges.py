@@ -19,3 +19,7 @@ def test_parallel_edges_are_not_bridges():
 def test_ignores_unknown_endpoints_and_self_links():
     nodes = [node("a"), node("b"), node("c")]
     assert bridge_links(nodes, [link("a","b"), link("b","x"), link("c","c")]) == [("a","b")]
+
+def test_handles_a_path_longer_than_the_recursion_limit():
+    names = [f"n{index:05}" for index in range(5000)]
+    assert len(bridge_links([node(name) for name in names], [link(a, b) for a, b in zip(names, names[1:])])) == 4999

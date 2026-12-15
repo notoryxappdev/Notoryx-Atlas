@@ -32,3 +32,10 @@ def test_unknown_link_endpoints_are_ignored():
     nodes = [Node("a", "meshcore", None, None, None, 1, "t")]
     assert connected_components(nodes, [Link("a", "missing", "t")]) == [{"a"}]
     assert critical_nodes(nodes, [Link("a", "missing", "t")]) == set()
+
+
+def test_critical_nodes_handles_a_path_longer_than_the_recursion_limit():
+    names = [f"n{index:05}" for index in range(5000)]
+    nodes = [Node(name, "meshcore", None, None, None, 1.0, "t") for name in names]
+    links = [Link(left, right, "t") for left, right in zip(names, names[1:])]
+    assert critical_nodes(nodes, links) == set(names[1:-1])

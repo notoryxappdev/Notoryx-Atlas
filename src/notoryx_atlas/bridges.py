@@ -15,25 +15,31 @@ def bridge_links(nodes: list[Node], links: list[Link]) -> list[tuple[str, str]]:
             adjacency[a].append((b, edge_id))
             adjacency[b].append((a, edge_id))
 
-    discovery, low, found = {}, {}, []
-    clock = 0
+    discovery: dict[str, int] = {}
+    low: dict[str, int] = {}
+    found: list[tuple[str, str]] = []
 
-    def visit(current, parent_edge):
-        nonlocal clock
-        discovery[current] = low[current] = clock
-        clock += 1
-        for neighbor, edge_id in adjacency[current]:
-            if edge_id == parent_edge:
-                continue
-            if neighbor not in discovery:
-                visit(neighbor, edge_id)
-                low[current] = min(low[current], low[neighbor])
-                if low[neighbor] > discovery[current]:
-                    found.append(tuple(sorted((current, neighbor))))
-            else:
+    # An explicit stack: recursion would fail on meshes with long paths.
+    for root in sorted(known):
+        if root in discovery:
+            continue
+        discovery[root] = low[root] = len(discovery)
+        stack = [(root, None, iter(adjacency[root]))]
+        while stack:
+            current, parent_edge, edges_left = stack[-1]
+            for neighbor, edge_id in edges_left:
+                if edge_id == parent_edge:
+                    continue
+                if neighbor not in discovery:
+                    discovery[neighbor] = low[neighbor] = len(discovery)
+                    stack.append((neighbor, edge_id, iter(adjacency[neighbor])))
+                    break
                 low[current] = min(low[current], discovery[neighbor])
-
-    for node_id in sorted(known):
-        if node_id not in discovery:
-            visit(node_id, None)
+            else:
+                stack.pop()
+                if stack:
+                    parent = stack[-1][0]
+                    low[parent] = min(low[parent], low[current])
+                    if low[current] > discovery[parent]:
+                        found.append(tuple(sorted((parent, current))))
     return sorted(found)
